@@ -3,7 +3,7 @@
 	url = https://github.com/toxicwind/kappa-code.git
 [submodule "kappa-cli"]
 	path = kappa-cli
-	url = https://github.com/toxicwind/kilo-cli.git
+	url = https://github.com/toxicwind/kappa-cli.git
 [submodule "kappa-ble"]
 	path = kappa-ble
-	url = /home/toxic/pens/olympus/products/kappa/kappa-ble
+	url = https://github.com/toxicwind/kappa-ble.git
