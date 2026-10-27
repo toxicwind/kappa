@@ -1,28 +1,28 @@
-# Kappa Monorepo (olympus/products/kappa)
+# Kappa
 
-Master project holding the kappa forks on this box (awrawr-pc estate). This
-superproject is the single entry point for kappa work; it owns the relationship
-between the CLI engine, the CLI tooling repo, and the build of the main
-`kappa` binary.
+Kappa is a fork line of [Kilo Code](https://github.com/Kilo-Org/kilo-code)
+(itself a fork of opencode): an open-source AI coding agent that runs in your
+terminal as a CLI/TUI. This repo is the master project holding the kappa forks
+and the glue between them.
 
-## Subprojects
+- **Engine:** [`kappa-code`](https://github.com/toxicwind/kappa-code) — the CLI/TUI/agent runtime, a monorepo with 20+ packages
+- **CLI tooling:** [`kappa-cli`](https://github.com/toxicwind/kappa-cli) — full mirror of the CLI repo, pinned `6f08110d4`
+- **Shell integration:** `kappa-ble/` — first-class kappa integration for [ble.sh](https://github.com/akinomyoga/ble.sh) (bash line editor): env-sanity fix, a `\q{contrib/kappa-info}` prompt unit, `Ctrl-x k` launch
 
-| Subproject          | Path          | Upstream                                      | Notes                                                                                                                                 |
-| ------------------- | ------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| Kappa Code (engine) | `kappa-code/` | `Kilo-Org/kilo-code` → `toxicwind/kappa-code` | CLI/TUI/agent runtime (fork of opencode). Monorepo with 20+ packages. **Fork feature: browser-fingerprint HTTP transport.**           |
-| Kappa CLI repo      | `kappa-cli/`  | `Kilo-Org/kilo-cli` → `toxicwind/kappa-cli`   | Full mirror, pinned `6f08110d4`.                                                                                                      |
-| Kappa × ble.sh      | `kappa-ble/`  | local (toxicwind system-integration)          | First-class kappa integration for ble.sh (bash line editor): env-sanity fix, `\q{contrib/kappa-info}` prompt unit, `Ctrl-x k` launch. |
+Both kappa-code and kappa-cli are registered here as git submodules bound to the
+local working forks, so this repo can be cloned alone and still point at them.
 
-Both are registered as git submodules bound to the **local working forks** under
-`olympus/products/kappa/kappa-code` and `olympus/products/kappa/kappa-cli`, so they appear here without a redundant
-clone.
+## What the fork adds
 
-## Fork feature: browser-fingerprint HTTP transport
+Two model-resilience features on top of upstream, both serving the same idea:
+**never trust what a provider claims — measure what the endpoint actually does.**
 
-Kappa Code adds a browser TLS/HTTP2 fingerprint transport so the CLI can reach
-Cloudflare-guarded inference providers (e.g. `freeinference.org` → Cloudflare
-`403 1010` for non-browser signatures). Opt a provider in with a `fingerprint`
-on its HTTP options:
+### 1. Browser-fingerprint HTTP transport
+
+Some inference providers sit behind Cloudflare and reject non-browser client
+signatures (e.g. `freeinference.org` answers Cloudflare `403 1010` for default
+library user agents). Kappa Code can forward requests with a Chrome-aligned
+header set instead. Opt a provider in with a `fingerprint` on its HTTP options:
 
 ```jsonc
 {
@@ -42,45 +42,54 @@ the runtime default. On Bun the native fetch already passes common Cloudflare
 guards; this option guarantees the Chrome signature and is the mount point for
 a stricter raw-TLS impersonator.
 
-Implementation lives in [kappa-code](https://github.com/toxicwind/kappa-code):
+Implementation (all links into
+[kappa-code](https://github.com/toxicwind/kappa-code)):
 
 - [`packages/llm/src/schema/options.ts`](https://github.com/toxicwind/kappa-code/blob/main/packages/llm/src/schema/options.ts) — `HttpOptions.fingerprint` (option + merge)
 - [`packages/llm/src/route/transport/http.ts`](https://github.com/toxicwind/kappa-code/blob/main/packages/llm/src/route/transport/http.ts) — tags `x-kappa-fingerprint` on prepare
 - [`packages/llm/src/route/executor.ts`](https://github.com/toxicwind/kappa-code/blob/main/packages/llm/src/route/executor.ts) — strips marker, injects Chrome headers (kappacode_change)
 - [`packages/llm/test/executor.test.ts`](https://github.com/toxicwind/kappa-code/blob/main/packages/llm/test/executor.test.ts) — fixture-first coverage of the fingerprint path
 
-## Fork feature: Flail Gate (model-agnostic loop/narration resilience)
+### 2. Flail Gate — model-agnostic loop/narration resilience
 
-Kappa Code ships a model-agnostic "flail gate" that stops agents from silently
-flailing — repeating the same tool call, narrating instead of acting, or
-re-deriving the same reasoning — regardless of which provider/model is served
-(OpenCompatible, minimax-m3, qwen3.6-35b, argon, nemotron, kimi-k3, …). It
-fingerprints what the endpoint actually does rather than trusting a vendor name.
+The flail gate stops agents from silently flailing — repeating the same tool
+call, narrating ("on it, running that now…") instead of acting, or re-deriving
+the same reasoning — regardless of which provider/model is served (OpenAI
+compatible, minimax-m3, qwen3.6-35b, argon, nemotron, kimi-k3, …).
 
 Four self-contained pieces, integrated into the runtime:
 
-- **Framing-aware discovery** — `GET /v1/models*` is probed for
-  `Buffered | SseCorrupted | Sse | Absent` (OpenShell #1772); an SSE response on
-  `/v1/models` is recorded as `SseCorrupted`, not a discovery win.
-- **Run-scoped narration guard** — action-promise keywords + zero tool calls
-  across a `runId` ⇒ violation; escalates and clears on success.
-- **Semantic brake** — five detectors (semantic, action, n-gram, edit,
-  compression) over the reasoning channel _and_ tool-call JSON; on repetition it
-  forces an orthogonal fork + cold-tool re-rank (EMNLP 2026).
-- **Reasoning Replay Ledger** — persists `reasoning_content` when the endpoint
-  honours it and re-injects the compacted `{turn, claim, evidence, next}` ledger.
+- **Framing-aware discovery** — before trusting a provider's model catalog,
+  kappa probes `GET /v1/models` and classifies the response as
+  `Buffered | SseCorrupted | Sse | Absent`. An SSE (stream) response on a
+  models-list endpoint is recorded as `SseCorrupted`, not a discovery win —
+  the endpoint is misrouting JSON as a stream.
+- **Run-scoped narration guard** — if the model emits action-promise keywords
+  ("on it", "running that now", …) while making zero tool calls across a run,
+  that is a violation; the guard escalates WARN → CRITICAL and clears on
+  success.
+- **Semantic brake** — five detectors (semantic similarity, action promises,
+  n-gram overlap, edit distance, compression ratio) watch both the reasoning
+  channel _and_ outgoing tool-call JSON; on repetition the gate forces an
+  orthogonal restart and re-ranks toward tools not used recently.
+- **Reasoning Replay Ledger** — when the endpoint honors `reasoning_content`,
+  the gate persists it and re-injects a compacted
+  `{turn, claim, evidence, next}` ledger so reasoning survives across turns.
 
-Thresholds come from `~/.config/kappa/flail-gate/gate.json` (seeded from
+Thresholds live in `~/.config/kappa/flail-gate/gate.json` (seeded from
 [`config/gate.json`](https://github.com/toxicwind/kappa-code/blob/main/config/gate.json))
-and `~/.config/kappa/flail-gate/notebook.json` (measured from live probes, never
-a vendor name). Doctrine: [`RACE-GATE.md`](https://github.com/toxicwind/kappa-code/blob/main/RACE-GATE.md)
-(RG-1 through RG-7). Integration points:
+and the probe ledger in `~/.config/kappa/flail-gate/notebook.json` (measured
+from live probes, never a vendor name). The design doctrine is
+[`RACE-GATE.md`](https://github.com/toxicwind/kappa-code/blob/main/RACE-GATE.md)
+(rules RG-1 through RG-7). Integration points:
 
-- [`packages/cli/src/kappacode/flail-gate.ts`](https://github.com/toxicwind/kappa-code/blob/main/packages/cli/src/kappacode/flail-gate.ts) — gate orchestrator (Effect)
+- [`packages/cli/src/kappacode/flail-gate.ts`](https://github.com/toxicwind/kappa-code/blob/main/packages/cli/src/kappacode/flail-gate.ts) — gate orchestrator
 - [`packages/cli/src/session/run-loop.ts`](https://github.com/toxicwind/kappa-code/blob/main/packages/cli/src/session/run-loop.ts) — run loop with the gate wired in
 - [`packages/core/src/config/gate.ts`](https://github.com/toxicwind/kappa-code/blob/main/packages/core/src/config/gate.ts) + [`packages/core/src/narration-guard.ts`](https://github.com/toxicwind/kappa-code/blob/main/packages/core/src/narration-guard.ts)
 - [`scripts/kappa_anti_flail.sh`](https://github.com/toxicwind/kappa-code/blob/main/scripts/kappa_anti_flail.sh), [`scripts/kappa_sse_recon.sh`](https://github.com/toxicwind/kappa-code/blob/main/scripts/kappa_sse_recon.sh) — probe/recon CLIs
-- [`packages/llm/test/`](https://github.com/toxicwind/kappa-code/tree/main/packages/llm/test) — the 16 `anomaly-*.test.ts` capability-contract tests (D-2026-10-23)
+- [`packages/llm/test/`](https://github.com/toxicwind/kappa-code/tree/main/packages/llm/test) — 16 `anomaly-*.test.ts` capability-contract tests, one per documented provider-behavior anomaly
+
+A sample probe run is documented in [`FLAIL-REPORT.md`](FLAIL-REPORT.md).
 
 ## Building the main `kappa` binary
 
@@ -88,14 +97,12 @@ From the [kappa-code](https://github.com/toxicwind/kappa-code) monorepo root:
 
 ```bash
 bun install          # first time / after dep changes (long)
-KAPPA_SKIP_BUNDLED_BWRAP=1 bun run --cwd packages/cli script/build.ts --single --skip-install  # KAPPA_ prefix is the live name; omit the flag to bundle+pinned-hash the sandbox bwrap (release-grade)
+KAPPA_SKIP_BUNDLED_BWRAP=1 bun run --cwd packages/cli script/build.ts --single --skip-install  # omit the flag to bundle + pin-hash the sandbox bwrap (release-grade)
 ```
 
-Output: `packages/cli/dist/@kappacode/cli-linux-x64/bin/kappa` (scoped package output).
-Deployed location on this box: `~/.local/bin/kappa` → kappa-code dist (per the estate bin
-contract; the `kappa` shim and `/usr/lib/kappa/kappa` are the older root-installed copy).
+Output: `packages/cli/dist/@kappacode/cli-linux-x64/bin/kappa`.
 
-## Monorepo packages (kappa-code)
+## Kappa-code package layout
 
 ```
 packages/
@@ -106,17 +113,18 @@ packages/
 ├── jetbrains/         # @kappacode/jetbrains — JetBrains plugin
 ├── console/           # @kappacode/kappa-console — settings UI
 ├── ui/                # @kappacode/ui — shared components
-├── forge/             # Build daemon integration (estate forge :25148)
-├── nativelink/        # Remote build cache (Nativlink RE API :25155)
-├── secretsmith/       # Secret management (secretsmith keyring)
+├── forge/             # Build daemon integration
+├── nativelink/        # Remote build cache (Nativelink RE API)
+├── secretsmith/       # Secret management
 ├── shims/             # System shims (git hooks, env fix, prompt units)
 └── config/            # Configuration schemas & validation
 ```
 
-## Rules
+## Contributing
 
-- Additive only (the estate box is live). Never disable a peer/daemon.
-- Secrets come from the keyring (`ranch/secretsmith`), never committed.
-- Edits that touch shared upstream opencode files carry `kappacode_change`
-  markers (see `kappa-code/AGENTS.md`); kappa-specific code lives in
-  `packages/opencode/src/kappacode/` to keep upstream merges clean.
+- Edits that touch shared upstream (Kilo/opencode) files carry `kappacode_change`
+  markers (see [`kappa-code/AGENTS.md`](https://github.com/toxicwind/kappa-code/blob/main/AGENTS.md));
+  kappa-specific code lives in `packages/opencode/src/kappacode/` to keep
+  upstream merges clean.
+- Secrets never get committed — load them from a secret manager (keyring), not
+  from files in the repo.
