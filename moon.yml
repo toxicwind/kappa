@@ -1,6 +1,6 @@
 $schema: 'https://moonrepo.dev/schemas/project.json'
 
-# kilo — ranch component (Greek-named where descriptive).
+# kappa — ranch component (Greek-named where descriptive).
 language: 'typescript'
 stack: 'backend'
 tags:
