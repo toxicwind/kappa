@@ -7,11 +7,11 @@ between the CLI engine, the CLI tooling repo, and the build of the main
 
 ## Subprojects
 
-| Subproject | Path | Upstream | Notes |
-|---|---|---|---|
-| Kappa Code (engine) | `kappa-code/` | `Kilo-Org/kilo-code` → `toxicwind/kappa-code` | CLI/TUI/agent runtime (fork of opencode). Monorepo with 20+ packages. **Fork feature: browser-fingerprint HTTP transport.** |
-| Kappa CLI repo | `kappa-cli/` | `Kilo-Org/kilo-cli` → `toxicwind/kappa-cli` | Full mirror, pinned `6f08110d4`. |
-| Kappa × ble.sh | `kappa-ble/` | local (toxicwind system-integration) | First-class kappa integration for ble.sh (bash line editor): env-sanity fix, `\q{contrib/kappa-info}` prompt unit, `Ctrl-x k` launch. |
+| Subproject          | Path          | Upstream                                      | Notes                                                                                                                                 |
+| ------------------- | ------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Kappa Code (engine) | `kappa-code/` | `Kilo-Org/kilo-code` → `toxicwind/kappa-code` | CLI/TUI/agent runtime (fork of opencode). Monorepo with 20+ packages. **Fork feature: browser-fingerprint HTTP transport.**           |
+| Kappa CLI repo      | `kappa-cli/`  | `Kilo-Org/kilo-cli` → `toxicwind/kappa-cli`   | Full mirror, pinned `6f08110d4`.                                                                                                      |
+| Kappa × ble.sh      | `kappa-ble/`  | local (toxicwind system-integration)          | First-class kappa integration for ble.sh (bash line editor): env-sanity fix, `\q{contrib/kappa-info}` prompt unit, `Ctrl-x k` launch. |
 
 Both are registered as git submodules bound to the **local working forks** under
 `olympus/products/kappa/kappa-code` and `olympus/products/kappa/kappa-cli`, so they appear here without a redundant
@@ -30,9 +30,9 @@ on its HTTP options:
     "freeinference": {
       "type": "openai_compatible",
       "options": { "baseURL": "https://freeinference.org/v1" },
-      "http": { "fingerprint": "chrome" }
-    }
-  }
+      "http": { "fingerprint": "chrome" },
+    },
+  },
 }
 ```
 
@@ -42,12 +42,12 @@ the runtime default. On Bun the native fetch already passes common Cloudflare
 guards; this option guarantees the Chrome signature and is the mount point for
 a stricter raw-TLS impersonator.
 
-Implementation lives in kappa Code:
+Implementation lives in [kappa-code](https://github.com/toxicwind/kappa-code):
 
-- `packages/llm/src/schema/options.ts` — `HttpOptions.fingerprint` (option + merge)
-- `packages/llm/src/route/transport/http.ts` — tags `x-kappa-fingerprint` on prepare
-- `packages/llm/src/route/executor.ts` — strips marker, injects Chrome headers (kappacode_change)
-- `packages/llm/test/executor.test.ts` — fixture-first coverage of the fingerprint path
+- [`packages/llm/src/schema/options.ts`](https://github.com/toxicwind/kappa-code/blob/main/packages/llm/src/schema/options.ts) — `HttpOptions.fingerprint` (option + merge)
+- [`packages/llm/src/route/transport/http.ts`](https://github.com/toxicwind/kappa-code/blob/main/packages/llm/src/route/transport/http.ts) — tags `x-kappa-fingerprint` on prepare
+- [`packages/llm/src/route/executor.ts`](https://github.com/toxicwind/kappa-code/blob/main/packages/llm/src/route/executor.ts) — strips marker, injects Chrome headers (kappacode_change)
+- [`packages/llm/test/executor.test.ts`](https://github.com/toxicwind/kappa-code/blob/main/packages/llm/test/executor.test.ts) — fixture-first coverage of the fingerprint path
 
 ## Fork feature: Flail Gate (model-agnostic loop/narration resilience)
 
@@ -65,23 +65,26 @@ Four self-contained pieces, integrated into the runtime:
 - **Run-scoped narration guard** — action-promise keywords + zero tool calls
   across a `runId` ⇒ violation; escalates and clears on success.
 - **Semantic brake** — five detectors (semantic, action, n-gram, edit,
-  compression) over the reasoning channel *and* tool-call JSON; on repetition it
+  compression) over the reasoning channel _and_ tool-call JSON; on repetition it
   forces an orthogonal fork + cold-tool re-rank (EMNLP 2026).
 - **Reasoning Replay Ledger** — persists `reasoning_content` when the endpoint
   honours it and re-injects the compacted `{turn, claim, evidence, next}` ledger.
 
-Thresholds come from `config/gate.json` and `config/notebook.json` (measured
-from live probes, never a vendor name). Integration points:
+Thresholds come from `~/.config/kappa/flail-gate/gate.json` (seeded from
+[`config/gate.json`](https://github.com/toxicwind/kappa-code/blob/main/config/gate.json))
+and `~/.config/kappa/flail-gate/notebook.json` (measured from live probes, never
+a vendor name). Doctrine: [`RACE-GATE.md`](https://github.com/toxicwind/kappa-code/blob/main/RACE-GATE.md)
+(RG-1 through RG-7). Integration points:
 
-- `packages/cli/src/kappacode/flail-gate.ts` — gate orchestrator (Effect)
-- `packages/cli/src/session/run-loop.ts` — run loop with the gate wired in
-- `packages/core/src/config/gate.ts` + `packages/core/src/narration-guard.ts`
-- `scripts/kappa_anti_flail.sh`, `scripts/kappa_sse_recon.sh` — probe/recon CLIs
-- `packages/llm/test/anomaly-*.test.ts` — the 9 capability-contract tests (D-2026-10-23)
+- [`packages/cli/src/kappacode/flail-gate.ts`](https://github.com/toxicwind/kappa-code/blob/main/packages/cli/src/kappacode/flail-gate.ts) — gate orchestrator (Effect)
+- [`packages/cli/src/session/run-loop.ts`](https://github.com/toxicwind/kappa-code/blob/main/packages/cli/src/session/run-loop.ts) — run loop with the gate wired in
+- [`packages/core/src/config/gate.ts`](https://github.com/toxicwind/kappa-code/blob/main/packages/core/src/config/gate.ts) + [`packages/core/src/narration-guard.ts`](https://github.com/toxicwind/kappa-code/blob/main/packages/core/src/narration-guard.ts)
+- [`scripts/kappa_anti_flail.sh`](https://github.com/toxicwind/kappa-code/blob/main/scripts/kappa_anti_flail.sh), [`scripts/kappa_sse_recon.sh`](https://github.com/toxicwind/kappa-code/blob/main/scripts/kappa_sse_recon.sh) — probe/recon CLIs
+- [`packages/llm/test/`](https://github.com/toxicwind/kappa-code/tree/main/packages/llm/test) — the 16 `anomaly-*.test.ts` capability-contract tests (D-2026-10-23)
 
 ## Building the main `kappa` binary
 
-From the monorepo root (`/home/toxic/pens/olympus/products/kappa/kappa-code`):
+From the [kappa-code](https://github.com/toxicwind/kappa-code) monorepo root:
 
 ```bash
 bun install          # first time / after dep changes (long)
