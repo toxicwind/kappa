@@ -1,6 +1,6 @@
 # AGENTS.md — ranch/kappa monorepo (master project)
 
-> **Refines:** `/home/toxic/estate/AGENTS.md` (the estate control-plane). Asserts
+> **Refines:** `/home/toxic/pens/estate/AGENTS.md` (the estate control-plane). Asserts
 > **"refines, never contradicts"** the estate contract above it. A shallow root
 > here + per-subproject AGENTS.md where each repo owns its rules.
 
