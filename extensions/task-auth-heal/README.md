@@ -1,0 +1,1 @@
+task-auth-heal — kappa plugin: preflights + heals the background-task auth lane (kite token expiry decode, masked report, exact resume command for failed task sessions) for the "User Access Token expired" class.

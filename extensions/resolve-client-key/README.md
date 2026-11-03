@@ -1,0 +1,1 @@
+resolve-client-key — kappa plugin: heals router 401s ("missing or invalid proxy API key") by digest-matching candidates against the router's own client-key corral, probing /v1/models until 200, caching the winner (~/.cache/kappa/resolve-client-key.json).

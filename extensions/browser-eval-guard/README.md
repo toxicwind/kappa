@@ -1,0 +1,1 @@
+browser-eval-guard — kappa plugin: runs browser/CDP evals under a hard SIGTERM budget (never outlives the shell), one reduced-budget skip-wait retry, structured timed-out-vs-completed diagnosis for the eval-hang class.

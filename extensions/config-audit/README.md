@@ -1,0 +1,1 @@
+config-audit — kappa plugin: read-only audit of the live kappa config (plugin paths + Plugin shape, provider npm/baseURL live-probed, apiKey env resolution masked, model ids, permission state) for the permission/provider-drift class.

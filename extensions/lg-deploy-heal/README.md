@@ -1,0 +1,1 @@
+lg-deploy-heal — kappa plugin: preflights + heals the LG webOS deploy lane (prisoner SSH :9922, lg-key --auto refresh, ar/tar ipk container sanity, ares-install with proof) for the "ipk verified failed" class.
