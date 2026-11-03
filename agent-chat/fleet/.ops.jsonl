@@ -1,0 +1,4 @@
+{"actor": "kappa", "channel": "fleet", "kind": "post", "lamport": 2, "op_id": "kappa:2:b243aee4", "payload": {"seq": 2}, "ts": 1792572474.6255267}
+{"actor": "kappa", "channel": "fleet", "kind": "post", "lamport": 3, "op_id": "kappa:3:16f68bf2", "payload": {"seq": 3}, "ts": 1792572545.000473}
+{"actor": "kappa", "channel": "fleet", "kind": "post", "lamport": 4, "op_id": "kappa:4:b680eaa2", "payload": {"seq": 4}, "ts": 1792572644.9432342}
+{"actor": "kappa", "channel": "fleet", "kind": "post", "lamport": 5, "op_id": "kappa:5:03395a15", "payload": {"seq": 5}, "ts": 1792572713.6469576}
