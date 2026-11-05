@@ -2,6 +2,13 @@
 
 Auto-backfilled from git history 2026-11-02 (real commits only).
 
+## 2026-11-05
+- fix(kappa-code): task tool results are never empty — walk-back extraction over recent messages + fail-loud resumable diagnostic (subagent reasoning-budget starvation surfaced instead of a blind empty <task_result>)
+- feat(kappa ssot): subagent defs (general/explore) with full code grants (bash/edit/lsp) + hard non-empty-report contract
+- feat(forge): githubCodeSearch/githubRepoSearch blackbird-first via thresher gateway (REST = degraded fallback, blackbird-forward doctrine)
+- feat(forge hf): todo-enrich.ts — bge-m3 touches xref for every fleet todo + ambient-env key fix
+- feat(kairos): KHSR speculative race Cycles 1-6 — max-time/deadline flags, Tier 1 detach (never kill), Tier 2 race+cheap-verify, viability gate, Tier 3 arbitrate first-to-correct, Tier 4 ledger no-speculate, run-fast renamed kairos canonical (187 tests green)
+
 ## 2026-10-30
 - docs: session mirror updates (agents doctrine + race-run script) (c4181ef)
 - feat(extensions): hephaistos-commands plugin — live hephaistos command catalog + pretask gate for kappa (mirro (d9fca5e)
