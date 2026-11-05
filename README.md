@@ -114,6 +114,19 @@ tests: [`executor.test.ts`](https://github.com/toxicwind/kappa-code/blob/main/pa
 [`kappa_anti_flail.sh`](https://github.com/toxicwind/kappa-code/blob/main/scripts/kappa_anti_flail.sh) / [`kappa_sse_recon.sh`](https://github.com/toxicwind/kappa-code/blob/main/scripts/kappa_sse_recon.sh) (probe CLIs) ·
 16 [`anomaly-*.test.ts`](https://github.com/toxicwind/kappa-code/tree/main/packages/llm/test) capability-contract tests
 
+**Task-result contract (never-empty)**
+[`task-result.ts`](https://github.com/toxicwind/kappa-code/blob/main/packages/cli/src/kappacode/tool/task-result.ts) (walk-back extraction + fail-loud resumable diagnostic) →
+[`task.ts`](https://github.com/toxicwind/kappa-code/blob/main/packages/cli/src/tool/task.ts) (task tool boundary) ·
+tests: [`task-result.test.ts`](https://github.com/toxicwind/kappa-code/blob/main/packages/cli/test/kappacode/tool/task-result.test.ts) —
+a subagent that completes without text (reasoning-budget starvation) surfaces a
+resumable `task_id` diagnostic instead of a blind empty `<task_result>`.
+
+**KHSR speculative race (kairos)**
+[`kairos`](https://github.com/toxicwind/kairos) — `kairos run --max-time 10 --deadline 90 <cmd>`:
+breach detaches the original (never kills), hephaistos races a cheaper-verified
+faster candidate, first-to-correct wins, ledger learns `no-speculate` shapes.
+Doctrine + papers: [`pens/wtf/docs/khsr-speculative-race.md`](https://github.com/toxicwind/wtf/blob/main/docs/khsr-speculative-race.md)
+
 ## Contributing
 
 - Edits touching shared upstream (Kilo/opencode) files carry `kappacode_change`
