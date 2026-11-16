@@ -2,7 +2,7 @@ import fs from "fs";
 const dir = "/home/toxic/pens/olympus/products/kryptos/keypool";
 if (!fs.existsSync(dir)) fs.mkdirSync(dir, {recursive:true});
 fs.writeFileSync(dir+"/package.json", JSON.stringify({name:"@kryptos/keypool",version:"1.0.0",type:"module"},null,2));
-fs.writeFileSync(dir+"/src/index.ts", `// estate-ops key-pool quota tracker — T2-2026-10-28
+fs.writeFileSync(dir+"/src/index.ts", `// Pens-ops key-pool quota tracker — T2-2026-10-28
 import {readFileSync, existsSync} from "fs";
 
 type Provision = {provider: string; model: string; maxTokens: number; dailyUSD: number};

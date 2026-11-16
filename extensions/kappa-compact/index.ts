@@ -106,7 +106,7 @@ export function buildSessionPrecompactionSeed(
           task_id: r.id,
           status: "completed",
           model: "kappa",
-          provider: "estate",
+          provider: "Pens",
           lastActivity: r.title,
           idleMs: Math.max(0, Date.now() - (r.time_updated || Date.now())),
         });

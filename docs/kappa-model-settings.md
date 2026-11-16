@@ -40,7 +40,7 @@ Three providers, all via the Vercel AI SDK (`@ai-sdk/openai-compatible`):
 ### freeinference (chat/tools — via rhodochrosite :25193)
 
 - `baseURL: http://127.0.0.1:25193/v1`, `apiKey: {file:/home/toxic/.tau/router.key}`
-- The estate PRIMARY entrypoint rhodochrosite (keyed lanes, 429 rotation,
+- The Pens PRIMARY entrypoint rhodochrosite (keyed lanes, 429 rotation,
   per-model strikes).
 - Models:
   | Key | Wire id | Capabilities | Limits |
@@ -90,7 +90,7 @@ inherit the parent session's message model (`tool/task.ts`:
 ## 6. Model catalog (kappa-models.json)
 
 Source: `~/.config/kappa/kappa-models.json` — **pinax-generated** from mimetite
-`pens/geode/products/mimetite/src/data.ts`, contract `estate-pinax/kappa-catalog/v1`.
+`pens/geode/products/mimetite/src/data.ts`, contract `Pens-pinax/kappa-catalog/v1`.
 DO NOT EDIT BY HAND. Contains `deadIds` (models to exclude), `aliases` (short
 names → provider/model pairs), `seeds`, and the provider list.
 

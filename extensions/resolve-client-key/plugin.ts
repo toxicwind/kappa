@@ -136,7 +136,7 @@ const server: Plugin = async (_ctx) => {
 		tool: {
 			resolve_client_key: tool({
 				description:
-					"Resolve the working client API key for the estate router (rhodochrosite). Heals the 'missing or invalid proxy API key' failure: gathers candidates from env, kappa.jsonc and keyring, digest-matches them against the router's own client-key corral, probes /v1/models until 200, caches the winner. Never reveals plaintext keys.",
+					"Resolve the working client API key for the Pens router (rhodochrosite). Heals the 'missing or invalid proxy API key' failure: gathers candidates from env, kappa.jsonc and keyring, digest-matches them against the router's own client-key corral, probes /v1/models until 200, caches the winner. Never reveals plaintext keys.",
 				args: {
 					base: tool.schema.string().optional().describe("Router base URL (default: probe 127.0.0.1:25193 then 25100)"),
 				},

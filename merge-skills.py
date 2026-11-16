@@ -3,31 +3,31 @@
 import hashlib, json, os, shutil, time
 from pathlib import Path
 
-HUB = Path("/home/toxic/pens/estate/skills-hub/skills")
+HUB = Path("/home/toxic/pens/Pens/skills-hub/skills")
 INBOX = HUB / "00_inbox"
-FLAT = Path("/home/toxic/pens/estate/skills-hub/flat")
+FLAT = Path("/home/toxic/pens/Pens/skills-hub/flat")
 LEDGER = Path("/home/toxic/tmp/merge-skills.jsonl")
 
 SOURCES = [
-    (Path("/home/toxic/pens/estate/skills"), "estate"),
-    (Path("/home/toxic/pens/estate/.opencode/skills"), "opencode"),
-    (Path("/home/toxic/pens/estate/.omp/skills"), "omp"),
-    (Path("/home/toxic/pens/estate/.agents/skills"), "agents"),
-    (Path("/home/toxic/pens/estate/pi-skills/skills"), "pi"),
-    (Path("/home/toxic/pens/estate/scratch/skills"), "scratch"),
-    (Path("/home/toxic/pens/estate/ranch/sovereign/skills"), "sovereign"),
-    (Path("/home/toxic/pens/estate/ranch/flock/dashboard/.opencode/skills"), "flock-opencode"),
-    (Path("/home/toxic/pens/estate/ranch/flock/dashboard/.agents/skills"), "flock-agents"),
-    (Path("/home/toxic/pens/estate/ranch/flock/dashboard/.claude/skills"), "flock-claude"),
-    (Path("/home/toxic/pens/estate/ranch/flock/dashboard/.codex/skills"), "flock-codex"),
+    (Path("/home/toxic/pens/Pens/skills"), "Pens"),
+    (Path("/home/toxic/pens/Pens/.opencode/skills"), "opencode"),
+    (Path("/home/toxic/pens/Pens/.omp/skills"), "omp"),
+    (Path("/home/toxic/pens/Pens/.agents/skills"), "agents"),
+    (Path("/home/toxic/pens/Pens/pi-skills/skills"), "pi"),
+    (Path("/home/toxic/pens/Pens/scratch/skills"), "scratch"),
+    (Path("/home/toxic/pens/Pens/ranch/sovereign/skills"), "sovereign"),
+    (Path("/home/toxic/pens/Pens/ranch/flock/dashboard/.opencode/skills"), "flock-opencode"),
+    (Path("/home/toxic/pens/Pens/ranch/flock/dashboard/.agents/skills"), "flock-agents"),
+    (Path("/home/toxic/pens/Pens/ranch/flock/dashboard/.claude/skills"), "flock-claude"),
+    (Path("/home/toxic/pens/Pens/ranch/flock/dashboard/.codex/skills"), "flock-codex"),
 ]
 MIRRORS = [
-    Path("/home/toxic/pens/estate/.claude/skills"),
-    Path("/home/toxic/pens/estate/.codex/skills"),
-    Path("/home/toxic/pens/estate/.agents/skills"),
-    Path("/home/toxic/pens/estate/.gemini/antigravity-cli/skills"),
-    Path("/home/toxic/pens/estate/.opencode/skills"),
-    Path("/home/toxic/pens/estate/.omp/skills"),
+    Path("/home/toxic/pens/Pens/.claude/skills"),
+    Path("/home/toxic/pens/Pens/.codex/skills"),
+    Path("/home/toxic/pens/Pens/.agents/skills"),
+    Path("/home/toxic/pens/Pens/.gemini/antigravity-cli/skills"),
+    Path("/home/toxic/pens/Pens/.opencode/skills"),
+    Path("/home/toxic/pens/Pens/.omp/skills"),
 ]
 
 def log(rec):
@@ -57,20 +57,20 @@ def index():
 def safe_delete(path: Path):
     root = path.resolve()
     allowed = [
-        Path("/home/toxic/pens/estate/.opencode/skills"),
-        Path("/home/toxic/pens/estate/.claude/skills"),
-        Path("/home/toxic/pens/estate/.codex/skills"),
-        Path("/home/toxic/pens/estate/.agents/skills"),
-        Path("/home/toxic/pens/estate/.gemini/antigravity-cli/skills"),
-        Path("/home/toxic/pens/estate/.omp/skills"),
-        Path("/home/toxic/pens/estate/skills"),
-        Path("/home/toxic/pens/estate/scratch/skills"),
-        Path("/home/toxic/pens/estate/pi-skills/skills"),
-        Path("/home/toxic/pens/estate/ranch/sovereign/skills"),
-        Path("/home/toxic/pens/estate/ranch/flock/dashboard/.opencode/skills"),
-        Path("/home/toxic/pens/estate/ranch/flock/dashboard/.agents/skills"),
-        Path("/home/toxic/pens/estate/ranch/flock/dashboard/.claude/skills"),
-        Path("/home/toxic/pens/estate/ranch/flock/dashboard/.codex/skills"),
+        Path("/home/toxic/pens/Pens/.opencode/skills"),
+        Path("/home/toxic/pens/Pens/.claude/skills"),
+        Path("/home/toxic/pens/Pens/.codex/skills"),
+        Path("/home/toxic/pens/Pens/.agents/skills"),
+        Path("/home/toxic/pens/Pens/.gemini/antigravity-cli/skills"),
+        Path("/home/toxic/pens/Pens/.omp/skills"),
+        Path("/home/toxic/pens/Pens/skills"),
+        Path("/home/toxic/pens/Pens/scratch/skills"),
+        Path("/home/toxic/pens/Pens/pi-skills/skills"),
+        Path("/home/toxic/pens/Pens/ranch/sovereign/skills"),
+        Path("/home/toxic/pens/Pens/ranch/flock/dashboard/.opencode/skills"),
+        Path("/home/toxic/pens/Pens/ranch/flock/dashboard/.agents/skills"),
+        Path("/home/toxic/pens/Pens/ranch/flock/dashboard/.claude/skills"),
+        Path("/home/toxic/pens/Pens/ranch/flock/dashboard/.codex/skills"),
     ]
     if not any(root == a or a in root.parents for a in allowed):
         raise SystemExit(f"refusing to delete {root}")

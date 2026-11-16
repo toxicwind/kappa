@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Classify estate skills into the sovereign-skills-hub taxonomy clusters.
+"""Classify Pens skills into the sovereign-skills-hub taxonomy clusters.
 
 Batches names+descriptions through a local OpenAI-compatible endpoint, asks for
 one cluster per skill, then writes /home/toxic/tmp/skill_clusters.json.
@@ -13,9 +13,9 @@ import urllib.error
 
 ENDPOINT = os.environ.get("CLASSIFY_ENDPOINT", "http://127.0.0.1:25100/v1/chat/completions")
 MODEL = os.environ.get("CLASSIFY_MODEL", "beellama/qwen-flash-128k")
-ROOT = "/home/toxic/pens/estate/skills"
+ROOT = "/home/toxic/pens/Pens/skills"
 OUT = "/home/toxic/tmp/skill_clusters.json"
-HUB = "/home/toxic/pens/estate/skills-hub/catalog/taxonomy_ontology.json"
+HUB = "/home/toxic/pens/Pens/skills-hub/catalog/taxonomy_ontology.json"
 
 clusters = json.load(open(HUB))["clusters"]
 CLUSTERS = {k: v["name"] for k, v in clusters.items()}
@@ -76,7 +76,7 @@ def ask(batch):
 def main():
     items = inventory()
     existing = json.load(
-        open("/home/toxic/pens/estate/skills-hub/catalog/skills_manifest.json")
+        open("/home/toxic/pens/Pens/skills-hub/catalog/skills_manifest.json")
     )
     known = {e["name"]: e["cluster"] for e in existing}
     todo = [i for i in items if i["name"] not in known]
