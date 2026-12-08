@@ -1,0 +1,37 @@
+# mise.toml — runtime/language versions and tasks for kappa monorepo.
+[tools]
+bun = "1.4.4"
+
+[tasks.monokappa]
+description = "Unified kappa monorepo build: Bun (packages) + Bun compile (CLI binary)"
+run = "bun scripts/monokappa-build.ts"
+sources = [
+  "package.json",
+  "bun.lock",
+  "kappa-code/packages/*/package.json",
+  "kappa-code/packages/*/src/**/*.{ts,tsx}",
+  "kappa-code/packages/cli/script/build.ts",
+]
+outputs = [
+  "kappa-code/packages/cli/dist/*/bin/kappa",
+]
+
+[tasks.monokappa_single]
+description = "monokappa single binary build for current platform"
+run = "bun scripts/monokappa-build.ts --single"
+
+[tasks.monokappa_baseline]
+description = "monokappa baseline binary build for current platform (no AVX2)"
+run = "bun scripts/monokappa-build.ts --baseline --single"
+
+[tasks.monokappa_modern]
+description = "monokappa build for linux-x64-modern (AVX2)"
+run = "bun scripts/monokappa-build.ts --target linux-x64-modern --skip-bun"
+
+[tasks.monokappa_linux_all]
+description = "monokappa build for all linux targets"
+run = "bun scripts/monokappa-build.ts --target linux-x64-modern --single && bun scripts/monokappa-build.ts --target linux-x64-baseline --single && bun scripts/monokappa-build.ts --target linux-arm64 --single"
+
+[tasks.monokappa_verify]
+description = "Verify monokappa binary works"
+run = "bun scripts/monokappa-build.ts --single && kappa-code/packages/cli/dist/kappa-*/bin/kappa --version"
