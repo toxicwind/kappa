@@ -1,0 +1,2 @@
+# Normalize text files to LF in the repo (Windows contributors: core.eol=lf)
+* text=auto eol=lf
