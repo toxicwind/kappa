@@ -14,7 +14,7 @@
 
 **The open source AI coding agent that meets you everywhere — VS Code, JetBrains, and the terminal — with model resilience the big forks don't have.**
 
-Kappa is a fork of [Kilo Code](https://github.com/Kilo-Org/kilo-code) (itself a
+Kappa is a fork of [Kilo Code](https://github.com/Kilo-Org/kilocode) (itself a
 fork of [opencode](https://github.com/anomalyco/opencode)), rebuilt as a clean
 Bun-workspaces monorepo. What it adds is a simple idea the upstream refuses to
 ship: **never trust what a provider claims — measure what the endpoint actually
