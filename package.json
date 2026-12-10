@@ -8,7 +8,9 @@
     "dev": "bun --hot run src/index.ts",
     "test": "bun test",
     "typecheck": "tsgo --noEmit -p tsconfig.json",
-    "lint": "biome check .",
+    "fork:crlf": "bun tools/fork/crlf-fix.ts",
+    "fork:crlf:write": "bun tools/fork/crlf-fix.ts --write",
+    "lint": "biome check . && bun run fork:crlf",
     "fmt": "biome format . --write",
     "build": "bun build src/index.ts --outdir ./dist --target bun"
   },
