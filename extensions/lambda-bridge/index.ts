@@ -20,9 +20,11 @@ export const extensionManifest = {
 	id: "lambda-bridge",
 	version: "1.0.0",
 	type: "tool" as const,
-	entry: "/home/toxic/pens/olympus/products/kappa/extensions/lambda-bridge/index.ts",
+	entry:
+		"/home/toxic/pens/olympus/products/kappa/extensions/lambda-bridge/index.ts",
 	manifest: {
-		description: "lambda (kimi-code) delegated worker lane: headless one-shot agent runs via lambda_run MCP tool",
+		description:
+			"lambda (kimi-code) delegated worker lane: headless one-shot agent runs via lambda_run MCP tool",
 		commands: ["mcp", "run"],
 	},
 };
@@ -34,21 +36,33 @@ interface LambdaRunArgs {
 	timeoutSeconds?: number;
 }
 
-export function runLambda(args: LambdaRunArgs): Promise<{ ok: boolean; output: string }> {
-	const { prompt, cwd = process.cwd(), model = "lambda-local", timeoutSeconds = 240 } = args;
+export function runLambda(
+	args: LambdaRunArgs,
+): Promise<{ ok: boolean; output: string }> {
+	const {
+		prompt,
+		cwd = process.cwd(),
+		model = "lambda-local",
+		timeoutSeconds = 240,
+	} = args;
 	const capped = Math.min(Math.max(timeoutSeconds, 5), 600);
 	return new Promise((resolve) => {
 		execFile(
 			LAMBDA_BIN,
 			["-m", model, "--auto", "-p", prompt],
-			{ cwd, timeout: capped * 1000, maxBuffer: 8 * 1024 * 1024, env: { ...process.env } },
+			{
+				cwd,
+				timeout: capped * 1000,
+				maxBuffer: 8 * 1024 * 1024,
+				env: { ...process.env },
+			},
 			(err, stdout, stderr) => {
 				const out = [stdout, stderr].filter(Boolean).join("\n").trim();
 				if (err && !out) {
 					resolve({ ok: false, output: `lambda failed: ${err.message}` });
 					return;
 				}
-				resolve({ ok: !err, output: out || `lambda exited with no output` });
+				resolve({ ok: !err, output: out || "lambda exited with no output" });
 			},
 		);
 	});
@@ -68,7 +82,7 @@ async function runMcp(): Promise<void> {
 				const id = req.id;
 				if (req.method === "initialize") {
 					process.stdout.write(
-						JSON.stringify({
+						`${JSON.stringify({
 							jsonrpc: "2.0",
 							id,
 							result: {
@@ -76,11 +90,11 @@ async function runMcp(): Promise<void> {
 								capabilities: { tools: {} },
 								serverInfo: { name: "lambda-bridge", version: "1.0.0" },
 							},
-						}) + "\n",
+						})}\n`,
 					);
 				} else if (req.method === "tools/list") {
 					process.stdout.write(
-						JSON.stringify({
+						`${JSON.stringify({
 							jsonrpc: "2.0",
 							id,
 							result: {
@@ -102,16 +116,16 @@ async function runMcp(): Promise<void> {
 									},
 								],
 							},
-						}) + "\n",
+						})}\n`,
 					);
 				} else if (req.method === "tools/call") {
 					const payload = await runLambda(req.params?.arguments ?? {});
 					process.stdout.write(
-						JSON.stringify({
+						`${JSON.stringify({
 							jsonrpc: "2.0",
 							id,
 							result: { content: [{ type: "text", text: payload.output }] },
-						}) + "\n",
+						})}\n`,
 					);
 				}
 			} catch {}
@@ -126,11 +140,23 @@ if (import.meta.main) {
 	} else if (cmd === "run" && arg1) {
 		const modelIdx = rest.indexOf("--model");
 		const model = modelIdx >= 0 ? rest[modelIdx + 1] : undefined;
-		const cwd = rest.find((x, i) => x !== "--model" && i !== modelIdx + 1 && !x.startsWith("--") && i !== modelIdx);
-		const res = await runLambda({ prompt: arg1, cwd: cwd as string | undefined, model });
+		const cwd = rest.find(
+			(x, i) =>
+				x !== "--model" &&
+				i !== modelIdx + 1 &&
+				!x.startsWith("--") &&
+				i !== modelIdx,
+		);
+		const res = await runLambda({
+			prompt: arg1,
+			cwd: cwd as string | undefined,
+			model,
+		});
 		console.log(res.ok ? res.output : `FAIL: ${res.output}`);
 		process.exitCode = res.ok ? 0 : 1;
 	} else {
-		console.log("Usage: lambda-bridge <mcp | run \"<prompt>\" [cwd] [--model <alias>]>");
+		console.log(
+			'Usage: lambda-bridge <mcp | run "<prompt>" [cwd] [--model <alias>]>',
+		);
 	}
 }

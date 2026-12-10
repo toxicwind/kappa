@@ -14,50 +14,83 @@
 // 2026-10-31): delendai:hephaistos_work, hephaistos_get_validation_matrix,
 // hephaistos_agentic-moment_capture, hephaistos_agentic-moment_new_compare_page,
 // hephaistos_plugin_add, hephaistos_project_plugins_create, hephaistos_scaffold.
-import { readFileSync, existsSync } from "node:fs"
-import { join } from "node:path"
-import type { Plugin } from "@kappacode/plugin"
-import { tool } from "@kappacode/plugin/tool"
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import type { Plugin } from "@kappacode/plugin";
+import { tool } from "@kappacode/plugin/tool";
 
 const COMMANDS = [
-	{ id: "hephaistos_work", label: "work", desc: "enter/claim/checkpoint/publish work + swarm view" },
-	{ id: "hephaistos_get_validation_matrix", label: "validate", desc: "quality-gate commands per scope" },
-	{ id: "hephaistos_agentic-moment_capture", label: "capture", desc: "verify + record an agentic moment" },
-	{ id: "hephaistos_agentic-moment_new_compare_page", label: "compare-page", desc: "publish a compare lab page" },
-	{ id: "hephaistos_plugin_add", label: "plugin-add", desc: "install a hephaistos plugin" },
-	{ id: "hephaistos_project_plugins_create", label: "plugins-create", desc: "scaffold a project plugin set" },
-	{ id: "hephaistos_scaffold", label: "scaffold", desc: "scaffold a workspace" },
-]
+	{
+		id: "hephaistos_work",
+		label: "work",
+		desc: "enter/claim/checkpoint/publish work + swarm view",
+	},
+	{
+		id: "hephaistos_get_validation_matrix",
+		label: "validate",
+		desc: "quality-gate commands per scope",
+	},
+	{
+		id: "hephaistos_agentic-moment_capture",
+		label: "capture",
+		desc: "verify + record an agentic moment",
+	},
+	{
+		id: "hephaistos_agentic-moment_new_compare_page",
+		label: "compare-page",
+		desc: "publish a compare lab page",
+	},
+	{
+		id: "hephaistos_plugin_add",
+		label: "plugin-add",
+		desc: "install a hephaistos plugin",
+	},
+	{
+		id: "hephaistos_project_plugins_create",
+		label: "plugins-create",
+		desc: "scaffold a project plugin set",
+	},
+	{
+		id: "hephaistos_scaffold",
+		label: "scaffold",
+		desc: "scaffold a workspace",
+	},
+];
 
 /** Read live work-refs state (file the plugin persists under the workspace). */
 function readWorkRefs(cwd: string): string[] {
-	for (const p of [join(cwd, ".hephaistos", "work-refs.json"), join(cwd, ".hephaistos", "work-refs.jsonl")]) {
+	for (const p of [
+		join(cwd, ".hephaistos", "work-refs.json"),
+		join(cwd, ".hephaistos", "work-refs.jsonl"),
+	]) {
 		if (existsSync(p)) {
 			try {
-				const raw = readFileSync(p, "utf8")
+				const raw = readFileSync(p, "utf8");
 				return raw
 					.split("\n")
-					.filter((l) => l.includes("unfinished") || l.includes('"status":"open"'))
+					.filter(
+						(l) => l.includes("unfinished") || l.includes('"status":"open"'),
+					)
 					.map((l) => l.trim())
-					.slice(0, 5)
+					.slice(0, 5);
 			} catch {
-				return []
+				return [];
 			}
 		}
 	}
-	return []
+	return [];
 }
 
 /** Pretask gate: unfinished work surfaces before any hephaistos command. */
 function pretaskGate(cwd: string): string[] {
-	const pending = readWorkRefs(cwd)
+	const pending = readWorkRefs(cwd);
 	return pending.length
 		? pending.map((p) => `PRETASK (finish or skip): ${p.slice(0, 160)}`)
-		: []
+		: [];
 }
 
 const server: Plugin = async (ctx) => {
-	const cwd = ctx.directory ?? process.cwd()
+	const cwd = ctx.directory ?? process.cwd();
 	return {
 		tool: {
 			hephaistos_commands: tool({
@@ -67,20 +100,32 @@ const server: Plugin = async (ctx) => {
 					run: tool.schema
 						.string()
 						.optional()
-						.describe("Optional command id to run (hephaistos_work | hephaistos_get_validation_matrix | hephaistos_agentic-moment_capture | hephaistos_agentic-moment_new_compare_page | hephaistos_plugin_add | hephaistos_project_plugins_create | hephaistos_scaffold)"),
+						.describe(
+							"Optional command id to run (hephaistos_work | hephaistos_get_validation_matrix | hephaistos_agentic-moment_capture | hephaistos_agentic-moment_new_compare_page | hephaistos_plugin_add | hephaistos_project_plugins_create | hephaistos_scaffold)",
+						),
 				},
 				async execute(args, context) {
-					const pretasks = pretaskGate(cwd)
+					const pretasks = pretaskGate(cwd);
 					const header = [
 						"# ⚒ hephaistos-commands (kappa)",
 						"commands surface via thresher `delendai:*` — point kappa's agent at those MCP tools for execution.",
-					]
+					];
 					if (pretasks.length) {
-						header.push("", "## ⛔ Pretask gate", ...pretasks.map((p) => `- ${p}`))
+						header.push(
+							"",
+							"## ⛔ Pretask gate",
+							...pretasks.map((p) => `- ${p}`),
+						);
 					} else {
-						header.push("", "## Pretask gate", "- none unfinished — clear to run")
+						header.push(
+							"",
+							"## Pretask gate",
+							"- none unfinished — clear to run",
+						);
 					}
-					const body = COMMANDS.map((c) => `- \`${c.id}\` — ${c.desc}`).join("\n")
+					const body = COMMANDS.map((c) => `- \`${c.id}\` — ${c.desc}`).join(
+						"\n",
+					);
 					const banner = [
 						"",
 						"╭────────────────────────────────────────────────╮",
@@ -88,17 +133,25 @@ const server: Plugin = async (ctx) => {
 						"│  ✦ #c9a227  work / validate / capture / scaffold   │",
 						"│  ✦ #7ee787  compare-page / plugins-create         │",
 						"╰────────────────────────────────────────────────╯",
-					].join("\n")
-					const run = args.run ? pretasks.length ? `\n\nBLOCKED: resolve pretasks before \`${args.run}\`.` : `\n\nrun → ${args.run}: execute via thresher delendai:${args.run}` : ""
+					].join("\n");
+					const run = args.run
+						? pretasks.length
+							? `\n\nBLOCKED: resolve pretasks before \`${args.run}\`.`
+							: `\n\nrun → ${args.run}: execute via thresher delendai:${args.run}`
+						: "";
 					return {
 						title: `hephaistos (${COMMANDS.length} cmds)${pretasks.length ? ` · ${pretasks.length} pretask(s)` : ""}`,
 						output: [header.join("\n"), banner, body, run].join("\n"),
-						metadata: { commands: COMMANDS.length, pretasks: pretasks.length, verified: "2026-10-31" },
-					}
+						metadata: {
+							commands: COMMANDS.length,
+							pretasks: pretasks.length,
+							verified: "2026-10-31",
+						},
+					};
 				},
 			}),
 		},
-	}
-}
+	};
+};
 
-export default { id: "hephaistos-commands", server }
+export default { id: "hephaistos-commands", server };

@@ -19,14 +19,61 @@ const REPO = resolve(import.meta.dir, "../..");
 const write = process.argv.includes("--write");
 
 const BINARY_EXT = new Set([
-	".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico", ".pdf", ".zip", ".gz", ".tgz", ".bz2", ".xz",
-	".7z", ".rar", ".woff", ".woff2", ".ttf", ".otf", ".eot", ".mp3", ".mp4", ".wav", ".ogg",
-	".bin", ".exe", ".dll", ".so", ".dylib", ".node", ".wasm", ".dat", ".db", ".sqlite",
+	".png",
+	".jpg",
+	".jpeg",
+	".gif",
+	".webp",
+	".ico",
+	".pdf",
+	".zip",
+	".gz",
+	".tgz",
+	".bz2",
+	".xz",
+	".7z",
+	".rar",
+	".woff",
+	".woff2",
+	".ttf",
+	".otf",
+	".eot",
+	".mp3",
+	".mp4",
+	".wav",
+	".ogg",
+	".bin",
+	".exe",
+	".dll",
+	".so",
+	".dylib",
+	".node",
+	".wasm",
+	".dat",
+	".db",
+	".sqlite",
 	// Windows batch files legitimately require CRLF; never rewritten.
-	".bat", ".cmd",
+	".bat",
+	".cmd",
 ]);
 
-const SKIP_DIRS = new Set([".git", "node_modules", "vendor", "dist", "target", ".turbo", ".worktrees", ".wt", ".omp", "out", "build", ".next", ".nuxt", "coverage"]);
+const SKIP_DIRS = new Set([
+	".git",
+	"node_modules",
+	"vendor",
+	"dist",
+	"target",
+	".turbo",
+	".worktrees",
+	".wt",
+	".omp",
+	"out",
+	"build",
+	".next",
+	".nuxt",
+	"coverage",
+	".gradle",
+]);
 
 function walk(dir: string, out: string[]): void {
 	for (const entry of readdirSync(dir, { withFileTypes: true })) {
