@@ -23,7 +23,9 @@
       "tree_diff_files": 10769,
       "vs_root": "6e9f3e5d3d46d2d0423f49b57ba179cd9c8a91e9",
       "method": "bump-anchored-tree-match",
-      "bump_sha": "08687cc7708512f966d5b2e1b690e38c847c7285"
+      "bump_sha": "08687cc7708512f966d5b2e1b690e38c847c7285",
+      "quality": "approximate",
+      "anchor_note": "bump-anchored min-diff over rebuild fork (10769-file delta); bump_sha is the firmer anchor. NOT tau-grade exact match (tau: 105-file delta at documented 62bc57be)."
     }
   }
 }
