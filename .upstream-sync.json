@@ -1,0 +1,29 @@
+{
+  "base": "705b5d6d1c4bdcf87dda0a235e1d24135e759538",
+  "pathMap": {},
+  "theirs": "f85ed2ca89d57a55a1e0a5f18d9bcdd9a7d2ec8e",
+  "upstreamUrl": "https://github.com/Kilo-Org/kilocode.git",
+  "recordedAt": "2026-12-11T20:50:18.025109+00:00",
+  "divergence": {
+    "merge_base": null,
+    "vs_upstream": {
+      "behind": 34824,
+      "ahead": 64
+    },
+    "vs_origin_main": {
+      "behind": 0,
+      "ahead": 0
+    },
+    "roots": 1,
+    "tree_delta_vs_upstream": "11359 files changed, 2052095 insertions(+), 3763 deletions(-)",
+    "dirty_total": 3,
+    "dirty_node_modules": 0,
+    "fork_point": {
+      "sha": "705b5d6d1c4bdcf87dda0a235e1d24135e759538",
+      "tree_diff_files": 10769,
+      "vs_root": "6e9f3e5d3d46d2d0423f49b57ba179cd9c8a91e9",
+      "method": "bump-anchored-tree-match",
+      "bump_sha": "08687cc7708512f966d5b2e1b690e38c847c7285"
+    }
+  }
+}
