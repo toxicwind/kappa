@@ -1,4 +1,3 @@
 #!/usr/bin/env bun
-// kappa — coding agent TUI
-import { main } from "../src/main.ts";
-await main(process.argv.slice(2));
+// kappa — coding agent TUI (monorepo home wrapper; engine in kappa-code/)
+import "../kappa-code/packages/cli/src/index.ts";
