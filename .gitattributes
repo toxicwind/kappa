@@ -1,2 +1,3 @@
-# Normalize text files to LF in the repo (Windows contributors: core.eol=lf)
+# Permanent LF: git normalizes text to LF on commit/checkout; crlf-fix.ts
+# (tools/fork) catches CRLF smuggled in by editors and ssh/scp/rsh transit.
 * text=auto eol=lf

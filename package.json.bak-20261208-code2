@@ -1,0 +1,26 @@
+{
+  "name": "kappa",
+  "version": "0.1.0",
+  "description": "The open source AI coding agent that meets you everywhere — VS Code, JetBrains, and the terminal — with model resilience the big forks don't have.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "bun --hot run src/index.ts",
+    "test": "bun test",
+    "typecheck": "tsgo --noEmit -p tsconfig.json",
+    "lint": "biome check .",
+    "fmt": "biome format . --write",
+    "build": "bun build src/index.ts --outdir ./dist --target bun"
+  },
+  "bin": {
+    "kappa": "./bin/kappa.ts"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^1.9.4",
+    "@types/bun": "^1.1.13",
+    "bun-types": "^1.1.34",
+    "typescript": "^5.6.3",
+    "tsgo": "^1.0.0"
+  },
+  "private": true
+}
