@@ -1,3 +1,127 @@
+# kappa — toxicwind monorepo (kappa-code engine + kappa-cli + kappa-ble)
+
+<div align="center">
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](https://github.com/toxicwind/kappa-code/blob/main/LICENSE)
+[![Version](https://img.shields.io/badge/engine-7.8.10-informational?style=for-the-badge)](kappa-code/package.json)
+[![Fork](https://img.shields.io/badge/fork-toxicwind%2Fkappa-7c6cff?style=for-the-badge)](https://github.com/toxicwind/kappa)
+[![Engine](https://img.shields.io/badge/engine-toxicwind%2Fkappa--code-4cc2ff?style=for-the-badge)](https://github.com/toxicwind/kappa-code)
+
+</div>
+
+---
+
+## The kappa monorepo — one checkout, three submodules, flail-gated engine
+
+<p align="center">
+  <a href="docs/">Explore the docs »</a> ·
+  <a href="https://github.com/toxicwind/kappa/issues/new?labels=bug">Report Bug</a> ·
+  <a href="https://github.com/toxicwind/kappa/issues/new?labels=enhancement">Request Feature</a>
+</p>
+
+> **Fork banner (docs-audit 2026-12-14, marquee template).** This repo is the
+> kappa monorepo home — **not** a standalone clone of the engine repo:
+>
+> | Fact | Value |
+> | --- | --- |
+> | This repo (`origin`, branch `main`) | https://github.com/toxicwind/kappa.git |
+> | Engine submodule `kappa-code/` | https://github.com/toxicwind/kappa-code.git (`@kappacode/kappa` 7.8.10) |
+> | CLI mirror submodule `kappa-cli/` | https://github.com/toxicwind/kappa-cli.git |
+> | Shell submodule `kappa-ble/` | https://github.com/toxicwind/kappa-ble.git |
+> | Upstream | https://github.com/Kilo-Org/kilocode.git (`upstream` remote; `kilo` remote = toxicwind/kilo) |
+> | Canonical home | pens `~/pens/olympus/product/kappa` (Windows: `P:/olympus/product/kappa`) |
+> | Doctrine | [`kappa-code/AGENTS.md`](kappa-code/AGENTS.md) · [`kappa-cli/AGENTS.md`](kappa-cli/AGENTS.md) (no root `AGENTS.md`) |
+>
+> **Build/run HERE (probed 2026-12-14):**
+>
+> ```bash
+> git submodule update --init
+> cd kappa-code && bun install && cd ..
+> bun bin/kappa                  # monorepo wrapper → kappa-code/packages/cli/src/index.ts
+> # engine dev/build (from kappa-code/):
+> #   bun run dev                # KAPPA_CLIENT=cli bun run --cwd packages/cli --conditions=node src/index.ts
+> #   bun run build              # bash bin/kmake build
+> #   bun run make:nativelink    # mise :25148 remote-cache build
+> ```
+>
+> **Dated corrections to the body below:** (1) Quick start says "clone
+> kappa-code" as a separate repo — here the engine is the `kappa-code/`
+> submodule; use the commands above. (2) Root `package.json` `dev`/`build`
+> scripts reference a missing root `src/index.ts` (probed absent 2026-12-14)
+> and its `bin` points at `./bin/kappa.ts` (actual file: `bin/kappa`) — both
+> stale; the wrapper + `kappa-code/` scripts are authoritative. (3) Body
+> links to `toxicwind/kappa-code|kappa-cli|kappa-ble` remain valid as the
+> submodule remotes, but the canonical checkout is this monorepo.
+
+## Features
+
+- **Flail gate** — framing-aware endpoint discovery, narration guard, semantic brake, reasoning replay ledger (full detail in body below).
+- **Browser-fingerprint transport** — Chrome-aligned headers past `403 1010` provider walls.
+- **Task-result contract** — never-empty subagent results; reasoning-starved completions surface resumable diagnostics.
+- **Monorepo wrapper** — `bin/kappa` boots the engine submodule directly; secrets via OS keyring (`@kappacode/secretsmith`), never config.
+
+## Getting Started
+
+### Prerequisites
+
+- Bun (engine pins `bun@1.4.2` in `kappa-code/package.json`)
+- Git submodules initialized (`git submodule update --init`)
+
+### Install
+
+```bash
+git clone https://github.com/toxicwind/kappa.git && cd kappa
+git submodule update --init
+cd kappa-code && bun install && cd ..
+bun bin/kappa
+```
+
+## Usage
+
+```bash
+bun bin/kappa                      # TUI via monorepo wrapper
+bun run --cwd kappa-code dev       # engine dev entry (packages/cli)
+```
+
+See [`docs/kappa-model-settings.md`](docs/kappa-model-settings.md) and the body below for provider/fingerprint config.
+
+## Built With
+
+- [Bun](https://bun.sh) — runtime + workspaces (engine `bun@1.4.2`)
+- [TypeScript](https://www.typescriptlang.org) · [Turbo](https://turbo.build) · [Biome](https://biomejs.dev) (root lint)
+
+## Roadmap
+
+- [x] Monorepo assembled: engine + CLI mirror + ble.sh as submodules (`dcaa12cbec`, 2026-12-14)
+- [ ] Ongoing: absorb Kilo-Org upstream via `upstream` remote; keep kappa deltas in `kappacode/`-named paths
+
+See the [open issues](https://github.com/toxicwind/kappa/issues) for full roadmap and proposed features.
+
+## Contributing
+
+Edits to shared upstream files carry `kappacode_change` markers; kappa-specific code lives in `kappacode/`-named paths. See [`kappa-code/AGENTS.md`](kappa-code/AGENTS.md). Never commit secrets — keys use `{env:…}` or the keyring.
+
+## License
+
+Distributed under the MIT License (engine repo). See [LICENSE](https://github.com/toxicwind/kappa-code/blob/main/LICENSE) for more information.
+
+## Contact & Acknowledgments
+
+Maintainer: @toxicwind — open a [discussion](https://github.com/toxicwind/kappa/issues).
+
+Borrowed from / inspired by:
+
+- Kilo-Org/kilocode — upstream (fork of anomalyco/opencode)
+- anomalyco/opencode — upstream of upstream
+
+---
+
+> Don't forget to give the project a star! ⭐ Thanks again!
+
+---
+
+<!-- Fork README body preserved below (2026-12-14 audit). Fork corrections are dated in the banner above. -->
+
 <div align="center">
 
 <img src="docs/hero.webp" alt="kappa — the open source AI coding agent" width="100%"/>
